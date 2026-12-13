@@ -1,0 +1,37 @@
+{
+  "name": "eldria",
+  "productName": "Eldria",
+  "version": "0.1.0",
+  "description": "Eldria: O Reino Perdido",
+  "author": "Magnata",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11",
+    "ws": "8.23.1"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.magnata.eldria",
+    "productName": "Eldria",
+    "artifactName": "Eldria-Setup-${version}.${ext}",
+    "files": ["main.cjs", "preload.cjs", "game/**"],
+    "directories": { "output": "release", "buildResources": "build" },
+    "win": { "target": "nsis", "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Eldria"
+    },
+    "publish": { "provider": "github", "owner": "amagnata", "repo": "eldria-downloads", "releaseType": "release" }
+  }
+}

@@ -1,0 +1,58 @@
+# Publica uma versão do Eldria: monta o instalador do Windows a partir de kit/ e cria a release
+# v<versão> com o .exe (e o latest.yml que o app do Windows lê para se atualizar) e o .apk já
+# assinado de kit/android/. Roda quando kit/ muda na main. Não publica de novo uma versão que já existe.
+name: Publicar versão
+
+on:
+  push:
+    branches: [main]
+    paths: ['kit/**', '.github/workflows/release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Instalador
+        working-directory: kit/electron
+        run: |
+          New-Item -ItemType Directory -Force game | Out-Null
+          Copy-Item ../game/index.html game/index.html
+          npm ci
+          npx electron-builder --win nsis --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            kit/electron/release/*.exe
+            kit/electron/release/*.blockmap
+            kit/electron/release/latest.yml
+
+  release:
+    needs: windows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: out
+      - name: Criar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -p "require('./kit/electron/package.json').version")
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v já existe"; exit 0; fi
+          apk="kit/android/Eldria-$v.apk"
+          if [ ! -f "$apk" ]; then echo "Falta $apk"; exit 1; fi
+          cp "$apk" out/
+          notes="kit/notas/$v.md"
+          [ -f "$notes" ] || notes=/dev/null
+          gh release create "v$v" out/* --title "Eldria $v" --notes-file "$notes" --target "$GITHUB_SHA" --latest
