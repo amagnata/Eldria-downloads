@@ -76,6 +76,15 @@ case "$tipo" in
     ;;
 esac
 
+# Confere o formato sem mostrar o token: https://discord.com/api/webhooks/<número>/<token>.
+url="$(printf '%s' "$DISCORD_WEBHOOK_URL" | tr -d '[:space:]')"
+if ! [[ "$url" =~ ^https://(canary\.|ptb\.)?discord(app)?\.com/api/(v[0-9]+/)?webhooks/[0-9]+/[A-Za-z0-9_-]+$ ]]; then
+  host=$(sed -E 's#^[a-z]+://([^/]*).*#\1#' <<<"$url")
+  partes=$(tr -cd '/' <<<"$url" | wc -c)
+  echo "::error::DISCORD_WEBHOOK_URL não parece um webhook do Discord (host: ${host:-?}, barras: $partes, tamanho: ${#url}). Copie de novo em Canal > Integrações > Webhooks > Copiar URL do webhook."
+  exit 1
+fi
+
 # Webhook com ?wait=true devolve a mensagem criada; erro HTTP faz o passo falhar.
-curl -fsS -H "Content-Type: application/json" -d "$payload" "${DISCORD_WEBHOOK_URL}?wait=true" >/dev/null
+curl -fsS -H "Content-Type: application/json" -d "$payload" "${url}?wait=true" >/dev/null
 echo "Anúncio postado no Discord."
