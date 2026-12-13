@@ -9,6 +9,7 @@
 set -euo pipefail
 
 SITE="https://eldriarpg.netlify.app"
+SITE_OFICIAL="https://eldoriaoficial.netlify.app/"
 COR=15105570          # dourado
 NOME="Eldria"
 
@@ -40,6 +41,7 @@ case "$tipo" in
     links="🌐 **Navegador:** [jogar agora]($SITE)"
     [ -n "$exe" ] && links="$links"$'\n'"🖥️ **Windows:** [baixar o instalador]($exe)"
     [ -n "$apk" ] && links="$links"$'\n'"📱 **Android:** [baixar o APK]($apk)"
+    links="$links"$'\n'"🌟 **Site oficial:** [tudo sobre o jogo]($SITE_OFICIAL)"
     links="$links"$'\n'"Quem já tem o app recebe o aviso de atualização ao abrir o jogo."
     payload=$(jq -n --arg t "⚔️ Eldria $versao chegou!" --arg d "$notas" --arg u "$url" \
       --arg l "$links" --arg n "$NOME" --argjson c "$COR" --arg m "$mencao" --argjson a "$permitidas" '{
