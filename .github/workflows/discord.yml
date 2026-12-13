@@ -1,0 +1,50 @@
+# Anúncio manual no Discord da comunidade do Eldria (segredo DISCORD_WEBHOOK_URL).
+# Actions > "Anunciar no Discord" > Run workflow. Duas formas:
+#   - versão: preencha "versao" (ex.: v0.1.3) para repetir o anúncio de uma release;
+#   - novidade: deixe "versao" vazio e preencha título e texto (ex.: o site ou o jogo no navegador mudou).
+name: Anunciar no Discord
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: 'Tag da release para anunciar (ex.: v0.1.3). Vazio = novidade avulsa'
+        required: false
+        default: ''
+      titulo:
+        description: 'Título da novidade'
+        required: false
+        default: ''
+      texto:
+        description: 'Texto da novidade (aceita **negrito** e listas com -)'
+        required: false
+        default: ''
+      link:
+        description: 'Link do título (vazio = site do jogo)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  anunciar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_CARGO_ID: ${{ vars.DISCORD_CARGO_ID }}
+          VERSAO: ${{ inputs.versao }}
+          TITULO: ${{ inputs.titulo }}
+          TEXTO: ${{ inputs.texto }}
+          LINK: ${{ inputs.link }}
+        run: |
+          if [ -n "$VERSAO" ]; then
+            bash .github/discord/anunciar.sh versao "$VERSAO"
+          else
+            if [ -z "$TITULO" ] || [ -z "$TEXTO" ]; then echo "Preencha título e texto (ou a versão)."; exit 1; fi
+            bash .github/discord/anunciar.sh novidade "$TITULO" "$TEXTO" "$LINK"
+          fi

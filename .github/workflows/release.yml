@@ -1,6 +1,7 @@
 # Publica uma versão do Eldria: monta o instalador do Windows a partir de kit/ e cria a release
 # v<versão> com o .exe (e o latest.yml que o app do Windows lê para se atualizar) e o .apk já
 # assinado de kit/android/. Roda quando kit/ muda na main. Não publica de novo uma versão que já existe.
+# Depois de criar a release, anuncia a versão no Discord da comunidade (segredo DISCORD_WEBHOOK_URL).
 name: Publicar versão
 
 on:
@@ -45,10 +46,12 @@ jobs:
           name: windows
           path: out
       - name: Criar release
+        id: rel
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           v=$(node -p "require('./kit/electron/package.json').version")
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
           if gh release view "v$v" >/dev/null 2>&1; then echo "v$v já existe"; exit 0; fi
           apk="kit/android/Eldria-$v.apk"
           if [ ! -f "$apk" ]; then echo "Falta $apk"; exit 1; fi
@@ -56,3 +59,11 @@ jobs:
           notes="kit/notas/$v.md"
           [ -f "$notes" ] || notes=/dev/null
           gh release create "v$v" out/* --title "Eldria $v" --notes-file "$notes" --target "$GITHUB_SHA" --latest
+          echo "nova=sim" >> "$GITHUB_OUTPUT"
+      - name: Anunciar no Discord
+        if: steps.rel.outputs.nova == 'sim'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_CARGO_ID: ${{ vars.DISCORD_CARGO_ID }}
+        run: bash .github/discord/anunciar.sh versao "${{ steps.rel.outputs.tag }}"
