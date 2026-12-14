@@ -1,7 +1,11 @@
-# Publica uma versão do Eldria: monta o instalador do Windows a partir de kit/ e cria a release
-# v<versão> com o .exe (e o latest.yml que o app do Windows lê para se atualizar) e o .apk já
-# assinado de kit/android/. Roda quando kit/ muda na main. Não publica de novo uma versão que já existe.
-# Depois de criar a release, anuncia a versão no Discord da comunidade (segredo DISCORD_WEBHOOK_URL).
+# Publica uma versão do Eldria a partir de kit/ (mandado pelo workflow "Publicar apps" do repo do
+# jogo a cada atualização da main): monta o instalador do Windows (.exe + latest.yml, que o app do
+# Windows lê para se atualizar), o .apk do Android assinado com a chave do jogo e o .ipa do iPhone
+# (sem assinatura), cria a release v<versão> (a "latest", que os apps leem para avisar de versão nova)
+# e anuncia no Discord. Não publica de novo uma versão que já existe.
+# Segredos para o Android (a MESMA chave sempre, senão o Android não aceita a atualização):
+# ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
+# Repo público: os minutos de Actions (Windows e Mac inclusive) são grátis.
 name: Publicar versão
 
 on:
@@ -10,11 +14,34 @@ on:
     paths: ['kit/**', '.github/workflows/release.yml']
   workflow_dispatch:
 
+concurrency:
+  group: publicar-versao
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
 jobs:
+  versao:
+    runs-on: ubuntu-latest
+    outputs:
+      v: ${{ steps.v.outputs.v }}
+      nova: ${{ steps.v.outputs.nova }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=kit/package.json; [ -f "$f" ] || f=kit/electron/package.json
+          v=$(node -p "require('./$f').version")
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v já existe: nada a fazer"; echo "nova=nao" >> "$GITHUB_OUTPUT"
+          else echo "nova=sim" >> "$GITHUB_OUTPUT"; fi
+
   windows:
+    needs: versao
+    if: needs.versao.outputs.nova == 'sim'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +52,7 @@ jobs:
         working-directory: kit/electron
         run: |
           New-Item -ItemType Directory -Force game | Out-Null
-          Copy-Item ../game/index.html game/index.html
+          Copy-Item ../dist-app/index.html game/index.html
           npm ci
           npx electron-builder --win nsis --publish never
       - uses: actions/upload-artifact@v4
@@ -36,29 +63,113 @@ jobs:
             kit/electron/release/*.blockmap
             kit/electron/release/latest.yml
 
+  android:
+    needs: versao
+    if: needs.versao.outputs.nova == 'sim'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: kit/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Chave do jogo
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          P1: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          AL: ${{ secrets.ANDROID_KEY_ALIAS }}
+          P2: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          # Sem a chave do jogo o .apk não atualizaria o app instalado: melhor não publicar.
+          if [ -z "$KS" ] || [ -z "$P1" ] || [ -z "$AL" ] || [ -z "$P2" ]; then
+            echo "::error::Faltam os segredos ANDROID_KEYSTORE_BASE64/ANDROID_KEYSTORE_PASSWORD/ANDROID_KEY_ALIAS/ANDROID_KEY_PASSWORD."
+            exit 1
+          fi
+          printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/eldria.jks"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/eldria.jks" >> "$GITHUB_ENV"
+      - name: APK
+        working-directory: kit
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          V: ${{ needs.versao.outputs.v }}
+        run: |
+          npm ci
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          apk=app/build/outputs/apk/release/app-release.apk
+          # Confere que saiu com a chave do jogo (e não a de teste).
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs "$apk" | tee "$RUNNER_TEMP/cert.txt"
+          if grep -qi "Android Debug" "$RUNNER_TEMP/cert.txt"; then echo "::error::APK assinado com a chave de teste"; exit 1; fi
+          cp "$apk" "$GITHUB_WORKSPACE/Eldria-$V.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: Eldria-*.apk
+
+  ios:
+    needs: versao
+    if: needs.versao.outputs.nova == 'sim'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: kit/package-lock.json
+      - name: iPhone sem assinatura (.ipa)
+        working-directory: kit
+        env:
+          V: ${{ needs.versao.outputs.v }}
+        run: |
+          npm ci
+          npx cap sync ios
+          code=$(node -p "const [a,b,c]=require('./package.json').version.split('.').map(Number);a*10000+b*100+c")
+          cd ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            MARKETING_VERSION="$V" CURRENT_PROJECT_VERSION="$code.$GITHUB_RUN_NUMBER" build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/Eldria.app
+          zip -qry "$GITHUB_WORKSPACE/Eldria-$V-iphone-sem-assinatura.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: Eldria-*-iphone-sem-assinatura.ipa
+
   release:
-    needs: windows
+    needs: [versao, windows, android, ios]
+    # O iPhone não segura os outros: se ele falhar, Windows e Android saem do mesmo jeito.
+    if: ${{ always() && needs.versao.outputs.nova == 'sim' && needs.windows.result == 'success' && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: windows
           path: out
+          merge-multiple: true
       - name: Criar release
         id: rel
         env:
           GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.versao.outputs.v }}
         run: |
-          v=$(node -p "require('./kit/electron/package.json').version")
-          echo "tag=v$v" >> "$GITHUB_OUTPUT"
-          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v já existe"; exit 0; fi
-          apk="kit/android/Eldria-$v.apk"
-          if [ ! -f "$apk" ]; then echo "Falta $apk"; exit 1; fi
-          cp "$apk" out/
-          notes="kit/notas/$v.md"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" >/dev/null 2>&1; then echo "v$V já existe"; exit 0; fi
+          ls -la out
+          notes="kit/notas/$V.md"
           [ -f "$notes" ] || notes=/dev/null
-          gh release create "v$v" out/* --title "Eldria $v" --notes-file "$notes" --target "$GITHUB_SHA" --latest
+          gh release create "v$V" out/* --title "Eldria $V" --notes-file "$notes" --target "$GITHUB_SHA" --latest
           echo "nova=sim" >> "$GITHUB_OUTPUT"
       - name: Anunciar no Discord
         if: steps.rel.outputs.nova == 'sim'
