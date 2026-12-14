@@ -1,0 +1,8 @@
+{
+  "appId": "com.magnata.eldria",
+  "appName": "Eldria",
+  "webDir": "dist-app",
+  "server": { "androidScheme": "http" },
+  "android": { "allowMixedContent": true, "backgroundColor": "#05060f" },
+  "ios": { "backgroundColor": "#05060f", "contentInset": "never", "scrollEnabled": false }
+}
