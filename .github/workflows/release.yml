@@ -33,7 +33,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-x >> "$GITHUB_OUTPUT"
+          f=kit/package.json; [ -f "$f" ] || f=kit/electron/package.json
+          v=$(node -p "require('./$f').version")
+          echo "v=$v" >> "$GITHUB_OUTPUT"
           if gh release view "v$v" >/dev/null 2>&1; then echo "v$v já existe: nada a fazer"; echo "nova=nao" >> "$GITHUB_OUTPUT"
           else echo "nova=sim" >> "$GITHUB_OUTPUT"; fi
 
