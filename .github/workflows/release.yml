@@ -115,9 +115,11 @@ jobs:
           name: android
           path: Eldria-*.apk
 
+  # O iPhone sai depois e entra na release já publicada: a fila do Mac do GitHub pode demorar e não
+  # segura Windows e Android.
   ios:
-    needs: versao
-    if: needs.versao.outputs.nova == 'sim'
+    needs: [versao, release]
+    if: ${{ always() && needs.versao.outputs.nova == 'sim' && needs.release.result == 'success' }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -142,15 +144,15 @@ jobs:
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/Eldria.app
           zip -qry "$GITHUB_WORKSPACE/Eldria-$V-iphone-sem-assinatura.ipa" Payload
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ios
-          path: Eldria-*-iphone-sem-assinatura.ipa
+      - name: Pôr na release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.versao.outputs.v }}
+        run: gh release upload "v$V" "Eldria-$V-iphone-sem-assinatura.ipa" --clobber
 
   release:
-    needs: [versao, windows, android, ios]
-    # O iPhone não segura os outros: se ele falhar, Windows e Android saem do mesmo jeito.
-    if: ${{ always() && needs.versao.outputs.nova == 'sim' && needs.windows.result == 'success' && needs.android.result == 'success' }}
+    needs: [versao, windows, android]
+    if: needs.versao.outputs.nova == 'sim'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
