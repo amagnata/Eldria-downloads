@@ -37,12 +37,11 @@ case "$tipo" in
     url=$(jq -r '.html_url' <<<"$rel")
     exe=$(jq -r '[.assets[] | select(.name|endswith(".exe"))][0].browser_download_url // empty' <<<"$rel")
     apk=$(jq -r '[.assets[] | select(.name|endswith(".apk"))][0].browser_download_url // empty' <<<"$rel")
-    ipa=$(jq -r '[.assets[] | select(.name|endswith(".ipa"))][0].browser_download_url // empty' <<<"$rel")
     [ -n "$notas" ] || notas="Versão nova no ar."
     links="🌐 **Navegador:** [jogar agora]($SITE)"
     [ -n "$exe" ] && links="$links"$'\n'"🖥️ **Windows:** [baixar o instalador]($exe)"
     [ -n "$apk" ] && links="$links"$'\n'"📱 **Android:** [baixar o APK]($apk)"
-    [ -n "$ipa" ] && links="$links"$'\n'"🍎 **iPhone:** [baixar o .ipa]($ipa) (instale com Sideloadly/AltStore) ou abra o site no Safari e adicione à Tela de Início"
+    links="$links"$'\n'"🍎 **iPhone:** abra o [site]($SITE) no Safari e toque em Compartilhar > Adicionar à Tela de Início (ou o .ipa da [release]($url), com Sideloadly/AltStore)"
     links="$links"$'\n'"🌟 **Site oficial:** [tudo sobre o jogo]($SITE_OFICIAL)"
     links="$links"$'\n'"Quem já tem o app recebe o aviso de atualização ao abrir o jogo."
     payload=$(jq -n --arg t "⚔️ Eldria $versao chegou!" --arg d "$notas" --arg u "$url" \
