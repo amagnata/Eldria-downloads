@@ -22,4 +22,5 @@ contextBridge.exposeInMainWorld('eldriaApp', {
     },
     install: () => ipcRenderer.send('update:install'),
   },
+  quit: () => ipcRenderer.send('app:quit'),
 });

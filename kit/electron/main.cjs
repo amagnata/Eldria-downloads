@@ -97,4 +97,6 @@ ipcMain.handle('update:download', async e => {
 ipcMain.on('update:install', () => { stopServer(); autoUpdater.quitAndInstall(false, true); });
 
 app.whenReady().then(createWindow);
+// "Fechar o jogo" in the pause card and on the title (the page saved first).
+ipcMain.on('app:quit', () => { stopServer(); app.quit(); });
 app.on('window-all-closed', () => { stopServer(); app.quit(); });

@@ -107,6 +107,14 @@ public class EldriaNativoPlugin extends Plugin {
         call.resolve();
     }
 
+    /** "Fechar o jogo": the page saved first; the app leaves the screen and the recent apps. */
+    @PluginMethod
+    public void exit(PluginCall call) {
+        stopServer();
+        call.resolve();
+        getActivity().runOnUiThread(() -> getActivity().finishAndRemoveTask());
+    }
+
     @Override
     protected void handleOnDestroy() { stopServer(); }
 
