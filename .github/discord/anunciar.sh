@@ -11,7 +11,7 @@ set -euo pipefail
 SITE="https://eldriarpg.netlify.app"
 SITE_OFICIAL="https://eldoriaoficial.netlify.app/"
 COR=15105570          # dourado
-NOME="Eldria"
+NOME="Valdrya"
 
 if [ -z "${DISCORD_WEBHOOK_URL:-}" ]; then
   echo "::warning::Segredo DISCORD_WEBHOOK_URL não configurado; nada foi postado no Discord."
@@ -44,16 +44,16 @@ case "$tipo" in
     links="$links"$'\n'"🍎 **iPhone:** abra o [site]($SITE) no Safari e toque em Compartilhar > Adicionar à Tela de Início (ou o .ipa da [release]($url), com Sideloadly/AltStore)"
     links="$links"$'\n'"🌟 **Site oficial:** [tudo sobre o jogo]($SITE_OFICIAL)"
     links="$links"$'\n'"Quem já tem o app recebe o aviso de atualização ao abrir o jogo."
-    payload=$(jq -n --arg t "⚔️ Eldria $versao chegou!" --arg d "$notas" --arg u "$url" \
+    payload=$(jq -n --arg t "⚔️ Valdrya $versao chegou!" --arg d "$notas" --arg u "$url" \
       --arg l "$links" --arg n "$NOME" --argjson c "$COR" --arg m "$mencao" --argjson a "$permitidas" '{
         username: $n,
-        content: ($m + "Nova versão do **Eldria** no ar! 🎉"),
+        content: ($m + "Nova versão do **Valdrya** no ar! 🎉"),
         allowed_mentions: $a,
         embeds: [{
           title: $t, url: $u, color: $c,
           description: ($d | .[0:3500]),
           fields: [{name: "Onde jogar", value: $l}],
-          footer: {text: "Eldria • atualizações"},
+          footer: {text: "Valdrya • atualizações"},
           timestamp: (now | todate)
         }]
       }')
@@ -68,10 +68,10 @@ case "$tipo" in
         embeds: [{
           title: $t, url: $u, color: $c,
           description: ($d | .[0:3500]),
-          footer: {text: "Eldria • novidades"},
+          footer: {text: "Valdrya • novidades"},
           timestamp: (now | todate)
         }]
-      } + (if $m == "" then {} else {content: ($m + "Novidade no **Eldria**!")} end)')
+      } + (if $m == "" then {} else {content: ($m + "Novidade no **Valdrya**!")} end)')
     ;;
   *)
     echo "uso: anunciar.sh versao <tag> | novidade <titulo> <texto> [link]" >&2
