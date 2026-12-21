@@ -8,8 +8,8 @@
 # Sem DISCORD_WEBHOOK_URL o script só avisa e sai sem erro, para não quebrar a publicação.
 set -euo pipefail
 
-SITE="https://eldriarpg.netlify.app"
-SITE_OFICIAL="https://eldoriaoficial.netlify.app/"
+SITE="https://valdrya-rpg.pages.dev"
+SITE_OFICIAL="https://valdrya.pages.dev/"
 COR=15105570          # dourado
 NOME="Valdrya"
 
