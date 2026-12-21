@@ -1,10 +1,12 @@
-# Eldria: downloads
+# Valdrya: downloads
+
+> Valdrya é o novo nome do jogo que antes se chamava Eldria. Versões até a 0.1.26 saíram com o nome antigo.
 
 Baixe a versão mais nova em **[Releases](https://github.com/amagnata/eldria-downloads/releases/latest)**:
 
-- **Windows:** `Eldria-Setup-<versão>.exe`. Abra e instale. Se o Windows avisar "O Windows protegeu o computador", clique em *Mais informações* e *Executar assim mesmo*.
-- **Android:** `Eldria-<versão>.apk`. Baixe no celular, abra o arquivo e toque em *Instalar* (o Android pede para permitir instalar apps desta fonte).
-- **iPhone:** abra https://eldriarpg.netlify.app no Safari e toque em *Compartilhar > Adicionar à Tela de Início*. Ou `Eldria-<versão>-iphone-sem-assinatura.ipa`, para instalar com Sideloadly/AltStore.
+- **Windows:** `Valdrya-Setup-<versão>.exe`. Abra e instale. Se o Windows avisar "O Windows protegeu o computador", clique em *Mais informações* e *Executar assim mesmo*.
+- **Android:** `Valdrya-<versão>.apk`. Baixe no celular, abra o arquivo e toque em *Instalar* (o Android pede para permitir instalar apps desta fonte).
+- **iPhone:** abra https://eldriarpg.netlify.app no Safari e toque em *Compartilhar > Adicionar à Tela de Início*. Ou `Valdrya-<versão>-iphone-sem-assinatura.ipa`, para instalar com Sideloadly/AltStore.
 
 O jogo avisa sozinho quando sai uma versão nova, e você escolhe quando atualizar. Seu jogo salvo continua.
 

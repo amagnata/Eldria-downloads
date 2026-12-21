@@ -1,4 +1,4 @@
-# Publica uma versão do Eldria a partir de kit/ (mandado pelo workflow "Publicar apps" do repo do
+# Publica uma versão do Valdrya a partir de kit/ (mandado pelo workflow "Publicar apps" do repo do
 # jogo a cada atualização da main): monta o instalador do Windows (.exe + latest.yml, que o app do
 # Windows lê para se atualizar), o .apk do Android assinado com a chave do jogo e o .ipa do iPhone
 # (sem assinatura), cria a release v<versão> (a "latest", que os apps leem para avisar de versão nova)
@@ -109,11 +109,11 @@ jobs:
           # Confere que saiu com a chave do jogo (e não a de teste).
           "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs "$apk" | tee "$RUNNER_TEMP/cert.txt"
           if grep -qi "Android Debug" "$RUNNER_TEMP/cert.txt"; then echo "::error::APK assinado com a chave de teste"; exit 1; fi
-          cp "$apk" "$GITHUB_WORKSPACE/Eldria-$V.apk"
+          cp "$apk" "$GITHUB_WORKSPACE/Valdrya-$V.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: android
-          path: Eldria-*.apk
+          path: Valdrya-*.apk
 
   # O iPhone sai depois e entra na release já publicada: a fila do Mac do GitHub pode demorar e não
   # segura Windows e Android.
@@ -142,13 +142,13 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             MARKETING_VERSION="$V" CURRENT_PROJECT_VERSION="$code.$GITHUB_RUN_NUMBER" build
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/App.app Payload/Eldria.app
-          zip -qry "$GITHUB_WORKSPACE/Eldria-$V-iphone-sem-assinatura.ipa" Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/Valdrya.app
+          zip -qry "$GITHUB_WORKSPACE/Valdrya-$V-iphone-sem-assinatura.ipa" Payload
       - name: Pôr na release
         env:
           GH_TOKEN: ${{ github.token }}
           V: ${{ needs.versao.outputs.v }}
-        run: gh release upload "v$V" "Eldria-$V-iphone-sem-assinatura.ipa" --clobber
+        run: gh release upload "v$V" "Valdrya-$V-iphone-sem-assinatura.ipa" --clobber
 
   release:
     needs: [versao, windows, android]
@@ -171,7 +171,7 @@ jobs:
           ls -la out
           notes="kit/notas/$V.md"
           [ -f "$notes" ] || notes=/dev/null
-          gh release create "v$V" out/* --title "Eldria $V" --notes-file "$notes" --target "$GITHUB_SHA" --latest
+          gh release create "v$V" out/* --title "Valdrya $V" --notes-file "$notes" --target "$GITHUB_SHA" --latest
           echo "nova=sim" >> "$GITHUB_OUTPUT"
       - name: Anunciar no Discord
         if: steps.rel.outputs.nova == 'sim'

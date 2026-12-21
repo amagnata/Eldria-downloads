@@ -1,4 +1,4 @@
-# Anúncio manual no Discord da comunidade do Eldria (segredo DISCORD_WEBHOOK_URL).
+# Anúncio manual no Discord da comunidade do Valdrya (segredo DISCORD_WEBHOOK_URL).
 # Actions > "Anunciar no Discord" > Run workflow. Duas formas:
 #   - versão: preencha "versao" (ex.: v0.1.3) para repetir o anúncio de uma release;
 #   - novidade: deixe "versao" vazio e preencha título e texto (ex.: o site ou o jogo no navegador mudou).
