@@ -6,7 +6,7 @@ Baixe a versão mais nova em **[Releases](https://github.com/amagnata/eldria-dow
 
 - **Windows:** `Valdrya-Setup-<versão>.exe`. Abra e instale. Se o Windows avisar "O Windows protegeu o computador", clique em *Mais informações* e *Executar assim mesmo*.
 - **Android:** `Valdrya-<versão>.apk`. Baixe no celular, abra o arquivo e toque em *Instalar* (o Android pede para permitir instalar apps desta fonte).
-- **iPhone:** abra https://eldriarpg.netlify.app no Safari e toque em *Compartilhar > Adicionar à Tela de Início*. Ou `Valdrya-<versão>-iphone-sem-assinatura.ipa`, para instalar com Sideloadly/AltStore.
+- **iPhone:** abra https://valdrya-rpg.pages.dev no Safari e toque em *Compartilhar > Adicionar à Tela de Início*. Ou `Valdrya-<versão>-iphone-sem-assinatura.ipa`, para instalar com Sideloadly/AltStore.
 
 O jogo avisa sozinho quando sai uma versão nova, e você escolhe quando atualizar. Seu jogo salvo continua.
 
