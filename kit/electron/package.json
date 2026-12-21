@@ -1,8 +1,8 @@
 {
   "name": "eldria",
-  "productName": "Eldria",
-  "version": "0.1.28",
-  "description": "Eldria: O Reino Perdido",
+  "productName": "Valdrya",
+  "version": "0.1.29",
+  "description": "Valdrya: O Reino Perdido",
   "author": "Magnata",
   "private": true,
   "main": "main.cjs",
@@ -20,8 +20,8 @@
   },
   "build": {
     "appId": "com.magnata.eldria",
-    "productName": "Eldria",
-    "artifactName": "Eldria-Setup-${version}.${ext}",
+    "productName": "Valdrya",
+    "artifactName": "Valdrya-Setup-${version}.${ext}",
     "files": [
       "main.cjs",
       "preload.cjs",
@@ -40,7 +40,7 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Eldria"
+      "shortcutName": "Valdrya"
     },
     "publish": {
       "provider": "github",

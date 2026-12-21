@@ -1,6 +1,6 @@
 {
   "appId": "com.magnata.eldria",
-  "appName": "Eldria",
+  "appName": "Valdrya",
   "webDir": "dist-app",
   "server": { "androidScheme": "http" },
   "android": { "allowMixedContent": true, "backgroundColor": "#05060f" },

@@ -1,4 +1,4 @@
-// Eldria for Windows: a window with the game in it (game/index.html, the one-file build from
+// Valdrya for Windows: a window with the game in it (game/index.html, the one-file build from
 // `npm run build:app`), plus the two things a page cannot do on its own:
 // - a Wi-Fi room's server: a WebSocket server on this PC that one friend joins (lan:*);
 // - updates: electron-updater reads the newest GitHub release of amagnata/eldria-downloads,
@@ -11,13 +11,17 @@ const os = require('node:os');
 const { WebSocketServer } = require('ws');
 const { autoUpdater } = require('electron-updater');
 
+// The game's save lives in this folder. It was named after the old productName (Eldria); the
+// rename to Valdrya must not move it, or every player on Windows loses their game.
+app.setPath('userData', path.join(app.getPath('appData'), 'Eldria'));
+
 let win = null;
 
 function createWindow() {
   Menu.setApplicationMenu(null);
   win = new BrowserWindow({
     width: 1280, height: 720, minWidth: 640, minHeight: 360,
-    backgroundColor: '#05060f', title: 'Eldria', autoHideMenuBar: true,
+    backgroundColor: '#05060f', title: 'Valdrya', autoHideMenuBar: true,
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true },
   });

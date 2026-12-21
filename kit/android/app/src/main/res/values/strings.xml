@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Eldria</string>
-    <string name="title_activity_main">Eldria</string>
+    <string name="app_name">Valdrya</string>
+    <string name="title_activity_main">Valdrya</string>
     <string name="package_name">com.magnata.eldria</string>
     <string name="custom_url_scheme">com.magnata.eldria</string>
 </resources>

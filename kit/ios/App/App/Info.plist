@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>pt-BR</string>
 	<key>CFBundleDisplayName</key>
-        <string>Eldria</string>
+        <string>Valdrya</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -48,7 +48,7 @@
 	<key>UIStatusBarHidden</key>
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Para jogar com um amigo no mesmo Wi-Fi, o Eldria abre uma sala neste aparelho ou entra na sala dele.</string>
+	<string>Para jogar com um amigo no mesmo Wi-Fi, o Valdrya abre uma sala neste aparelho ou entra na sala dele.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
