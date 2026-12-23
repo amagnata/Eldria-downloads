@@ -1,7 +1,7 @@
 # Publica uma versão do Valdrya a partir de kit/ (mandado pelo workflow "Publicar apps" do repo do
 # jogo a cada atualização da main): monta o instalador do Windows (.exe + latest.yml, que o app do
 # Windows lê para se atualizar), o .apk do Android assinado com a chave do jogo e o .ipa do iPhone
-# (sem assinatura), cria a release v<versão> (a "latest", que os apps leem para avisar de versão nova)
+# (sem assinatura) e o pacote do console portátil (PortMaster), cria a release v<versão> (a "latest", que os apps leem para avisar de versão nova)
 # e anuncia no Discord. Não publica de novo uma versão que já existe.
 # Segredos para o Android (a MESMA chave sempre, senão o Android não aceita a atualização):
 # ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
@@ -160,6 +160,18 @@ jobs:
         with:
           path: out
           merge-multiple: true
+      # O console portátil (PortMaster): o pacote de instalar e os três arquivos que o próprio console
+      # lê para se atualizar. Se falhar, Windows e Android saem assim mesmo.
+      - name: Console portátil
+        continue-on-error: true
+        env:
+          V: ${{ needs.versao.outputs.v }}
+        run: |
+          if [ ! -f kit/dist-console/index.html ]; then echo "Kit sem a versão de console"; exit 0; fi
+          notes="kit/notas/$V.md"; [ -f "$notes" ] || notes=-
+          bash kit/console/pack.sh kit/dist-console kit/console/port console/motor "$V" "$notes" "$RUNNER_TEMP/console" \
+            || { echo "::error::O pacote do console não foi montado"; exit 1; }
+          cp "$RUNNER_TEMP/console/"* out/
       - name: Criar release
         id: rel
         env:
