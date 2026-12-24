@@ -50,6 +50,24 @@ desfazer() {
   echo "A versão nova não abriu; voltou a $(cat "$DIR/jogo/versao.txt")"
 }
 
+# O processador e a placa de vídeo na velocidade máxima enquanto se joga; ao fechar, tudo volta ao
+# que era. Onde o console não deixa mexer, segue como está.
+REGULADORES=()
+por_regulador() { echo "$2" 2>/dev/null > "$1" || echo "$2" | ${ESUDO:-sudo -n} tee "$1" > /dev/null; } 2>/dev/null
+acelerar() {
+  local f antes raiz="${VALDRYA_SYS:-/sys}"
+  for f in "$raiz"/devices/system/cpu/cpufreq/policy*/scaling_governor "$raiz"/class/devfreq/*gpu*/governor; do
+    [ -r "$f" ] || continue
+    antes=$(cat "$f")
+    [ "$antes" = performance ] && continue
+    por_regulador "$f" performance
+    [ "$(cat "$f")" = performance ] && REGULADORES+=("$f=$antes")
+  done
+  trap desacelerar EXIT
+  trap 'exit 1' INT TERM HUP
+}
+desacelerar() { local r; for r in "${REGULADORES[@]}"; do por_regulador "${r%=*}" "${r##*=}"; done; REGULADORES=(); }
+
 jogar() {
   local ouvinte inicio saida trocou=0
   consertar
@@ -58,9 +76,13 @@ jogar() {
   # Trocada ao fechar da outra vez: esta é a primeira abertura dela.
   [ -e "$DIR/velho/jogo" ] && trocou=1
   mkdir -p "$DIR/conf"
-  export POWERBOAT_DATA_DIR="$DIR/conf" POWERBOAT_PRESENT_FILTER=nearest POWERBOAT_V8_LOWMEM=1
-  # Com um arquivo conf/medir, o log.txt diz a cada poucos segundos quanto tempo cada quadro leva.
-  [ -f "$DIR/conf/medir" ] && export POWERBOAT_FRAME_DEBUG=1
+  export POWERBOAT_DATA_DIR="$DIR/conf" POWERBOAT_PRESENT_FILTER=nearest
+  # O desenho anda num núcleo só dele: o jogo não espera a placa de vídeo.
+  export POWERBOAT_GL_THREAD=1
+  # Com um arquivo conf/medir, os quadros por segundo aparecem no canto de baixo e o log.txt diz a
+  # cada poucos segundos quanto tempo cada quadro leva.
+  [ -f "$DIR/conf/medir" ] && export POWERBOAT_FRAME_DEBUG=1 POWERBOAT_SHOW_FPS=br
+  acelerar
   while :; do
     rm -rf "$PONTE"; mkdir -p "$PONTE"; echo 1 > "$PONTE/ligado"
     bash "$DIR/atualizar.sh" "$DIR" "$PONTE" &
@@ -71,6 +93,11 @@ jogar() {
     echo 1 > "$PONTE/fim"; wait "$ouvinte"
     if [ "$saida" -ne 0 ] && [ "$trocou" = 1 ] && [ $((SECONDS - inicio)) -lt "$ABRIU_S" ]; then
       desfazer; trocou=0; continue
+    fi
+    # Fechou com erro logo ao abrir: pode ser a placa de vídeo que não aceita o núcleo separado.
+    if [ "$saida" -ne 0 ] && [ -n "${POWERBOAT_GL_THREAD:-}" ] && [ $((SECONDS - inicio)) -lt "$ABRIU_S" ]; then
+      echo "Não abriu; tentando sem o núcleo separado para o desenho"
+      unset POWERBOAT_GL_THREAD; continue
     fi
     rm -rf "$DIR/velho"; trocou=0
     [ -f "$DIR/novo/completo" ] || break
