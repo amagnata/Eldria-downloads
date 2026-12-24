@@ -1,7 +1,7 @@
 {
   "name": "web-game",
   "private": true,
-  "version": "0.1.35",
+  "version": "0.1.36",
   "type": "module",
   "engines": {
     "node": "^22.12 || ^24 || >=26"
@@ -12,9 +12,10 @@
     "build:single": "tsc --noEmit && vite build --mode single",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "vitest run",
-    "test:e2e": "npm run build:single && playwright test",
+    "test:e2e": "npm run build:single && npm run build:console && playwright test",
     "smoke": "npm run build:single && playwright test --grep @boot",
     "build:app": "tsc --noEmit && vite build --mode app",
+    "build:console": "tsc --noEmit && vite build --mode console",
     "app:windows": "npm run build:app && node tools/build/app-sync.mjs windows && cd electron && npm ci && npm run dist",
     "app:android": "npm run build:app && node tools/build/app-sync.mjs android && npx cap sync android && cd android && ./gradlew assembleRelease",
     "app:ios": "npm run build:app && node tools/build/app-sync.mjs ios && npx cap sync ios"

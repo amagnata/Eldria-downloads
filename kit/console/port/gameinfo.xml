@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<gameList>
+  <game>
+    <path>./Valdrya.sh</path>
+    <name>Valdrya: O Reino Perdido</name>
+    <desc>RPG de ação em pixel art. Explore Valdrya, faça missões, evolua o herói e enfrente os chefes.</desc>
+    <image>./valdrya/screenshot.png</image>
+    <genre>RPG</genre>
+  </game>
+</gameList>
