@@ -15,6 +15,10 @@ const { autoUpdater } = require('electron-updater');
 // rename to Valdrya must not move it, or every player on Windows loses their game.
 app.setPath('userData', path.join(app.getPath('appData'), 'Eldria'));
 
+// Older graphics cards are on Chromium's list of ones to avoid, and the game would be drawn by the
+// processor instead: very slow. It is drawn by the card anyway; if the card fails, Chromium falls back by itself.
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
+
 let win = null;
 
 function createWindow() {
