@@ -70,11 +70,16 @@ atender() {
   valor versao > "$DIR/novo/completo"
 }
 
+# Espera sem abrir um programa a cada vez: com o jogo aberto, cada um tira processador dele.
+# (Lê de onde nunca vem nada; se o console não deixar, sleep.)
+{ exec 9<> <(:); } 2>/dev/null
+pausa() { read -rt "$1" -u 9; [ $? -gt 128 ] || sleep "$1"; } 2>/dev/null
+
 procurar || exit 0
 while ! fim; do
   if [ -f "$PONTE/baixar" ]; then
     rm -f "$PONTE/baixar"
     if atender; then recado progresso pronto; else rm -rf "$DIR/novo"; recado progresso erro; fi
   fi
-  sleep 0.5
+  pausa 0.5
 done

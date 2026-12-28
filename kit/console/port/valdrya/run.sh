@@ -50,13 +50,13 @@ desfazer() {
   echo "A versão nova não abriu; voltou a $(cat "$DIR/jogo/versao.txt")"
 }
 
-# O processador e a placa de vídeo na velocidade máxima enquanto se joga; ao fechar, tudo volta ao
-# que era. Onde o console não deixa mexer, segue como está.
+# O processador, a placa de vídeo e a memória que os dois dividem (dmc) na velocidade máxima enquanto
+# se joga; ao fechar, tudo volta ao que era. Onde o console não deixa mexer, segue como está.
 REGULADORES=()
 por_regulador() { echo "$2" 2>/dev/null > "$1" || echo "$2" | ${ESUDO:-sudo -n} tee "$1" > /dev/null; } 2>/dev/null
 acelerar() {
   local f antes raiz="${VALDRYA_SYS:-/sys}"
-  for f in "$raiz"/devices/system/cpu/cpufreq/policy*/scaling_governor "$raiz"/class/devfreq/*gpu*/governor; do
+  for f in "$raiz"/devices/system/cpu/cpufreq/policy*/scaling_governor "$raiz"/class/devfreq/{*gpu*,dmc*}/governor; do
     [ -r "$f" ] || continue
     antes=$(cat "$f")
     [ "$antes" = performance ] && continue
